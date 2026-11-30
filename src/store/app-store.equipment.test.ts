@@ -49,10 +49,10 @@ describe('useAppStore equipamentos (PBI-0015.1 / 0016.1)', () => {
     };
     mocked(equipmentApi.createEquipment).mockResolvedValue(created);
 
-    const result = await useAppStore.getState().createEquipment(SITE_ID, 'Bomba', 'QR-B1', 'B-1');
+    const result = await useAppStore.getState().createEquipment(SITE_ID, 'Bomba', 'B-1');
 
     expect(result).toEqual({ ok: true, id: 'eq-new' });
-    expect(equipmentApi.createEquipment).toHaveBeenCalledWith(SITE_ID, 'Bomba', 'QR-B1', 'B-1');
+    expect(equipmentApi.createEquipment).toHaveBeenCalledWith(SITE_ID, 'Bomba', 'B-1');
     expect(useAppStore.getState().equipment).toContainEqual(created);
   });
 
@@ -61,7 +61,7 @@ describe('useAppStore equipamentos (PBI-0015.1 / 0016.1)', () => {
       new ApiError('Já existe um equipamento com esse código QR.', 409, undefined, 'QR_CODE_ALREADY_EXISTS')
     );
 
-    const result = await useAppStore.getState().createEquipment(SITE_ID, 'Bomba', 'dup', 'B-1');
+    const result = await useAppStore.getState().createEquipment(SITE_ID, 'Bomba', 'B-1');
 
     expect(result).toEqual({
       ok: false,

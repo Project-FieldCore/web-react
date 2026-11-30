@@ -116,18 +116,17 @@ describe('equipment-api', () => {
     expect(fetchMock.mock.calls[0][0]).toMatch(/\/sites\/site-1\/equipment$/);
   });
 
-  it('createEquipment POST /sites/{id}/equipment com name/qrCode/assetNumber', async () => {
+  it('createEquipment POST /sites/{id}/equipment com name/assetNumber (o QR é gerado pela API)', async () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse(201, API_EQUIPMENT));
     global.fetch = fetchMock;
 
-    const created = await createEquipment('site-1', 'Compressor CA-14', 'fieldops://equipment/CA-14', 'CA-14');
+    const created = await createEquipment('site-1', 'Compressor CA-14', 'CA-14');
 
     expect(created).toEqual(APP_EQUIPMENT);
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toMatch(/\/sites\/site-1\/equipment$/);
     expect(JSON.parse(init.body)).toEqual({
       name: 'Compressor CA-14',
-      qrCode: 'fieldops://equipment/CA-14',
       assetNumber: 'CA-14',
     });
   });

@@ -166,6 +166,8 @@ interface AppState {
   createEquipment: (localId: string, nome: string, tipo?: string) => Promise<ResultWithId>;
   updateEquipment: (id: string, patch: Partial<Pick<Equipment, 'nome' | 'tipo'>>) => Promise<Result>;
   setEquipmentActive: (id: string, ativo: boolean) => Promise<Result>;
+  /** Troca o QR (etiqueta danificada/perdida); o código antigo deixa de valer. */
+  assignEquipmentQrCode: (id: string, qrCode: string) => Promise<Result>;
 
   // --- cadastro de usuários (RN-001/002/003/007) — integrado à API (#133) ---
   createUser: (nome: string, email: string, role: UserRole, senha: string) => Promise<ResultWithId>;
@@ -238,7 +240,6 @@ interface AppState {
   ) => void;
   submitInspection: (inspectionId: string) => Promise<Result>;
   saveGeolocation: (inspectionId: string, geo: { lat: number; lng: number }) => void;
-  confirmEquipmentQr: (inspectionId: string, qrCode: string) => Result;
 
   // --- sincronização offline: envia à API o que está na fila (#135) ---
   syncNow: () => Promise<Result>;
@@ -643,6 +644,22 @@ export const useAppStore = create<AppState>()(
       }
       set((s) => ({ equipment: s.equipment.map((e) => (e.id === id ? equipment : e)) }));
       pushAudit(ativo ? 'ATIVOU' : 'INATIVOU', 'Equipamento', id);
+      return { ok: true };
+    },
+    assignEquipmentQrCode: async (id, qrCode) => {
+      const code = qrCode.trim();
+      if (!code) return { ok: false, error: 'Informe o novo código QR.' };
+      const current = get().equipment.find((e) => e.id === id);
+      if (current?.version === undefined) return { ok: false, error: 'Recarregue a lista de equipamentos e tente de novo.' };
+      let equipment: Equipment;
+      try {
+        equipment = await equipmentApi.assignEquipmentQrCode(id, code, current.version);
+      } catch (error) {
+        await reloadEquipmentOnVersionConflict(error);
+        return toErrorResult(error, 'Não foi possível trocar o QR do equipamento. Tente novamente.');
+      }
+      set((s) => ({ equipment: s.equipment.map((e) => (e.id === id ? equipment : e)) }));
+      pushAudit('ATUALIZOU', 'Equipamento', id, `QR ${current.qrCode} → ${equipment.qrCode}`);
       return { ok: true };
     },
 
@@ -1614,22 +1631,7 @@ export const useAppStore = create<AppState>()(
       }));
     },
 
-    // RN-041 (implícito): confirmar o equipamento correto via QR Code antes de responder.
-    confirmEquipmentQr: (inspectionId, qrCode) => {
-      const inspection = get().inspections.find((i) => i.id === inspectionId);
-      if (!inspection) return { ok: false, error: 'Inspeção não encontrada.' };
-      const equipment = get().equipment.find((e) => e.id === inspection.equipamentoId);
-      if (!equipment) return { ok: false, error: 'Esta inspeção não possui um equipamento vinculado.' };
-      if (equipment.qrCode !== qrCode) {
-        return { ok: false, error: `QR Code não corresponde a "${equipment.nome}". Verifique se está no equipamento correto.` };
-      }
-      const qrConfirmadoEm = new Date().toISOString();
-      set((s) => ({
-        inspections: s.inspections.map((i) => (i.id === inspectionId ? { ...i, qrConfirmadoEm } : i)),
-        syncQueue: [...s.syncQueue, { id: newId('sync'), inspectionId, descricao: 'Equipamento confirmado via QR Code', createdAt: qrConfirmadoEm }],
-      }));
-      return { ok: true };
-    },
+    // A confirmação do equipamento por QR Code acontece no app de campo (POST /inspections/my/{id}/confirm-equipment).
 
     // Sincronização offline: a fila só guarda "o que mudou" — o payload enviado é
     // o estado atual de cada inspeção pendente. Itens só saem da fila quando a

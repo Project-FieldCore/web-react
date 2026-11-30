@@ -33,6 +33,8 @@ export default function SiteDetailPage() {
   const setLocationActive = useAppStore((s) => s.setLocationActive);
   const createEquipment = useAppStore((s) => s.createEquipment);
   const setEquipmentActive = useAppStore((s) => s.setEquipmentActive);
+  const assignEquipmentQrCode = useAppStore((s) => s.assignEquipmentQrCode);
+  const [qrTarget, setQrTarget] = useState<{ id: string; nome: string; qrCode: string } | null>(null);
 
   const [showNewEquipment, setShowNewEquipment] = useState(false);
   const [nome, setNome] = useState(location?.nome ?? '');
@@ -187,6 +189,7 @@ export default function SiteDetailPage() {
                 <EquipmentRow
                   key={eq.id}
                   eq={eq}
+                  onReplaceQr={() => setQrTarget(eq)}
                   onToggle={async (ativo) => {
                     const result = await setEquipmentActive(eq.id, ativo);
                     if (!result.ok) setEditError(result.error);
@@ -208,12 +211,17 @@ export default function SiteDetailPage() {
                 </div>
                 <div className="text-xs text-slate-500 mb-1">{eq.tipo ?? '—'}</div>
                 <QrField qrCode={eq.qrCode} />
-                <button
-                  onClick={() => void setEquipmentActive(eq.id, !eq.ativo)}
-                  className={`text-xs font-semibold mt-3 ${eq.ativo ? 'text-slate-500' : 'text-emerald-600'}`}
-                >
-                  {eq.ativo ? 'Inativar' : 'Ativar'}
-                </button>
+                <div className="flex items-center gap-4 mt-3">
+                  <button
+                    onClick={() => void setEquipmentActive(eq.id, !eq.ativo)}
+                    className={`text-xs font-semibold ${eq.ativo ? 'text-slate-500' : 'text-emerald-600'}`}
+                  >
+                    {eq.ativo ? 'Inativar' : 'Ativar'}
+                  </button>
+                  <button onClick={() => setQrTarget(eq)} className="text-xs font-semibold text-navy-700">
+                    Trocar QR
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -226,6 +234,15 @@ export default function SiteDetailPage() {
           onClose={() => setShowNewEquipment(false)}
           onCreate={createEquipment}
           onCreated={() => setNotice('Equipamento criado.')}
+        />
+      )}
+
+      {qrTarget && (
+        <ReplaceQrModal
+          eq={qrTarget}
+          onClose={() => setQrTarget(null)}
+          onReplace={assignEquipmentQrCode}
+          onReplaced={() => setNotice('QR do equipamento trocado. A etiqueta antiga não vale mais.')}
         />
       )}
     </div>
@@ -261,9 +278,11 @@ function QrField({ qrCode }: { qrCode: string }) {
 function EquipmentRow({
   eq,
   onToggle,
+  onReplaceQr,
 }: {
   eq: { id: string; nome: string; tipo?: string; qrCode: string; ativo: boolean };
   onToggle: (ativo: boolean) => void | Promise<void>;
+  onReplaceQr: () => void;
 }) {
   return (
     <tr className="border-b border-slate-50 last:border-0 hover:bg-slate-50 align-top">
@@ -276,14 +295,75 @@ function EquipmentRow({
         <ActiveBadge ativo={eq.ativo} />
       </td>
       <td className="px-5 py-3">
-        <button
-          onClick={() => void onToggle(!eq.ativo)}
-          className={`text-xs font-semibold ${eq.ativo ? 'text-slate-500' : 'text-emerald-600'}`}
-        >
-          {eq.ativo ? 'Inativar' : 'Ativar'}
-        </button>
+        <div className="flex flex-col items-start gap-2">
+          <button
+            onClick={() => void onToggle(!eq.ativo)}
+            className={`text-xs font-semibold ${eq.ativo ? 'text-slate-500' : 'text-emerald-600'}`}
+          >
+            {eq.ativo ? 'Inativar' : 'Ativar'}
+          </button>
+          <button onClick={onReplaceQr} className="text-xs font-semibold text-navy-700">
+            Trocar QR
+          </button>
+        </div>
       </td>
     </tr>
+  );
+}
+
+function ReplaceQrModal({
+  eq,
+  onClose,
+  onReplace,
+  onReplaced,
+}: {
+  eq: { id: string; nome: string; qrCode: string };
+  onClose: () => void;
+  onReplace: (id: string, qrCode: string) => Promise<{ ok: true } | { ok: false; error: string }>;
+  onReplaced?: () => void;
+}) {
+  const [qrCode, setQrCode] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    const result = await onReplace(eq.id, qrCode);
+    setLoading(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    onReplaced?.();
+    onClose();
+  }
+
+  return (
+    <Modal title={`Trocar QR · ${eq.nome}`} onClose={onClose}>
+      <form onSubmit={(e) => void handleSubmit(e)}>
+        <Field label="Código atual">
+          <code className="block w-full border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-mono bg-slate-50 truncate">{eq.qrCode}</code>
+        </Field>
+        <Field label="Novo código QR" required>
+          <input
+            value={qrCode}
+            onChange={(e) => setQrCode(e.target.value)}
+            className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-mono"
+            maxLength={255}
+            required
+            autoFocus
+          />
+        </Field>
+        <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-4">
+          O código atual deixará de funcionar. A etiqueta antiga não poderá mais ser usada para confirmar este equipamento.
+        </p>
+        {error && <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-semibold rounded-lg px-3 py-2 mb-3">{error}</div>}
+        <button type="submit" disabled={loading || !qrCode.trim()} className="w-full bg-brandgreen-600 text-white rounded-xl py-2.5 font-bold mt-1 disabled:opacity-60">
+          {loading ? 'Trocando...' : 'Trocar QR'}
+        </button>
+      </form>
+    </Modal>
   );
 }
 
