@@ -112,6 +112,11 @@ export async function setEquipmentActive(id: string, ativo: boolean, version: nu
   );
 }
 
+/** Troca o QR (etiqueta danificada/perdida). O código antigo deixa de valer; 409 se o novo já estiver em uso. */
+export async function assignEquipmentQrCode(id: string, qrCode: string, version: number): Promise<Equipment> {
+  return toEquipment(await http.patch<ApiEquipment>(`/equipment/${id}/qr-code`, { qrCode, version }));
+}
+
 export async function getEquipmentByQrCode(qrCode: string): Promise<Equipment> {
   return toEquipment(await http.get<ApiEquipment>(`/equipment/by-qr/${encodeURIComponent(qrCode)}`));
 }

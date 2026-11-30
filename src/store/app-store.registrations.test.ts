@@ -62,14 +62,14 @@ describe('useAppStore cadastros (clientes/locais/usuários) — #133', () => {
       const client: Client = { id: 'cli-9', nome: 'Novo Cliente', ativo: true };
       mocked(clientsApi.createClient).mockResolvedValue(client);
 
-      const result = await useAppStore.getState().createClient('Novo Cliente');
+      const result = await useAppStore.getState().createClient('Novo Cliente', '12.345.678/0001-90');
 
       expect(result).toEqual({ ok: true, id: 'cli-9' });
       expect(useAppStore.getState().clients).toContainEqual(client);
     });
 
     it('createClient não chama a API com nome vazio', async () => {
-      const result = await useAppStore.getState().createClient('   ');
+      const result = await useAppStore.getState().createClient('   ', '12.345.678/0001-90');
 
       expect(result).toEqual({ ok: false, error: 'Informe o nome do cliente.' });
       expect(clientsApi.createClient).not.toHaveBeenCalled();
@@ -78,7 +78,7 @@ describe('useAppStore cadastros (clientes/locais/usuários) — #133', () => {
     it('createClient propaga ApiError da API', async () => {
       mocked(clientsApi.createClient).mockRejectedValue(new ApiError('CNPJ inválido.', 422));
 
-      const result = await useAppStore.getState().createClient('Cliente X');
+      const result = await useAppStore.getState().createClient('Cliente X', '12.345.678/0001-90');
 
       expect(result).toEqual({ ok: false, error: 'CNPJ inválido.' });
     });
@@ -86,7 +86,7 @@ describe('useAppStore cadastros (clientes/locais/usuários) — #133', () => {
     it('createClient propaga NetworkError da API', async () => {
       mocked(clientsApi.createClient).mockRejectedValue(new NetworkError('Sem conexão.'));
 
-      const result = await useAppStore.getState().createClient('Cliente X');
+      const result = await useAppStore.getState().createClient('Cliente X', '12.345.678/0001-90');
 
       expect(result).toEqual({ ok: false, error: 'Sem conexão.' });
     });
@@ -237,14 +237,14 @@ describe('useAppStore cadastros (clientes/locais/usuários) — #133', () => {
     });
 
     it('createLocation não chama a API quando o cliente não existe (RN-009)', async () => {
-      const result = await useAppStore.getState().createLocation('cli-inexistente', 'Depósito');
+      const result = await useAppStore.getState().createLocation('cli-inexistente', 'Depósito', 'Rua A, 10');
 
       expect(result).toEqual({ ok: false, error: 'Cliente não encontrado (RN-009).' });
       expect(locationsApi.createLocation).not.toHaveBeenCalled();
     });
 
     it('createLocation não chama a API com nome vazio', async () => {
-      const result = await useAppStore.getState().createLocation(EXISTING_CLIENT_ID, '  ');
+      const result = await useAppStore.getState().createLocation(EXISTING_CLIENT_ID, '  ', 'Rua A, 10');
 
       expect(result).toEqual({ ok: false, error: 'Informe o nome do local.' });
       expect(locationsApi.createLocation).not.toHaveBeenCalled();
@@ -266,7 +266,7 @@ describe('useAppStore cadastros (clientes/locais/usuários) — #133', () => {
         new ApiError('Já existe um local com esse nome para este cliente.', 409, undefined, 'SITE_NAME_ALREADY_EXISTS')
       );
 
-      const result = await useAppStore.getState().createLocation(EXISTING_CLIENT_ID, 'Depósito');
+      const result = await useAppStore.getState().createLocation(EXISTING_CLIENT_ID, 'Depósito', 'Rua A, 10');
 
       expect(result).toEqual({
         ok: false,
