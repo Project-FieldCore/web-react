@@ -145,12 +145,12 @@ describe('AC-RELEASE WEB critical flows (PBI-0065.2)', () => {
     mocked(locationsApi.createLocation).mockResolvedValue(location);
     mocked(equipmentApi.createEquipment).mockResolvedValue(equipment);
 
-    await expect(useAppStore.getState().createClient(client.nome, client.cnpj)).resolves.toEqual({
+    await expect(useAppStore.getState().createClient(client.nome, client.cnpj ?? '')).resolves.toEqual({
       ok: true,
       id: client.id,
     });
     await expect(
-      useAppStore.getState().createLocation(client.id, location.nome, location.endereco)
+      useAppStore.getState().createLocation(client.id, location.nome, location.endereco ?? '')
     ).resolves.toEqual({ ok: true, id: location.id });
     await expect(
       useAppStore.getState().createEquipment(location.id, equipment.nome, equipment.qrCode)

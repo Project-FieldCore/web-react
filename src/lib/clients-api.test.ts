@@ -122,17 +122,17 @@ describe('clients-api', () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toMatch(/\/clients$/);
     expect(init.method).toBe('POST');
-    expect(JSON.parse(init.body)).toEqual({ name: 'Acme', document: '12.345.678/0001-00' });
+    expect(JSON.parse(init.body)).toEqual({ name: 'Acme', document: '12345678000100' });
     expect(client).toEqual(APP_CLIENT);
   });
 
-  it('createClient sem CNPJ não envia document', async () => {
+  it('createClient envia o CNPJ somente com dígitos', async () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse(201, { ...API_CLIENT, document: null }));
     global.fetch = fetchMock;
 
-    await createClient('Acme');
+    await createClient('Acme', '12.345.678/0001-00');
 
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ name: 'Acme' });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ name: 'Acme', document: '12345678000100' });
   });
 
   it('updateClient envia só os campos alterados e o version', async () => {

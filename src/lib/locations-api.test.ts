@@ -140,13 +140,13 @@ describe('locations-api', () => {
     expect(location).toEqual(APP_LOCATION);
   });
 
-  it('createLocation sem endereço não envia addressLine', async () => {
+  it('createLocation envia name e addressLine', async () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse(201, { ...API_SITE, addressLine: null }));
     global.fetch = fetchMock;
 
-    await createLocation('cli-1', 'Matriz');
+    await createLocation('cli-1', 'Matriz', 'Rua A, 10');
 
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ name: 'Matriz' });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ name: 'Matriz', addressLine: 'Rua A, 10' });
   });
 
   it('updateLocation envia só os campos alterados e o version', async () => {
@@ -181,7 +181,7 @@ describe('locations-api', () => {
       .fn()
       .mockResolvedValue(jsonResponse(409, { status: 409, code: 'SITE_NAME_ALREADY_EXISTS', message: 'A site with this name already exists for the client' }));
 
-    await expect(createLocation('cli-1', 'Matriz')).rejects.toMatchObject({
+    await expect(createLocation('cli-1', 'Matriz', 'Rua A, 10')).rejects.toMatchObject({
       status: 409,
       code: 'SITE_NAME_ALREADY_EXISTS',
       message: 'Já existe um local com esse nome para este cliente.',
