@@ -160,8 +160,8 @@ export default function InspectionReviewPage() {
 
   return (
     <EvidenceViewerProvider inspectionId={inspection.id}>
-    <div className="max-w-3xl mx-auto">
-      <button type="button" onClick={handleBack} className="text-sm font-semibold text-slate-500 mb-4">
+    <div className="max-w-4xl">
+      <button type="button" onClick={handleBack} className="back-link mb-4">
         {fromReviewQueue ? '← Voltar à fila de revisão' : '← Voltar às inspeções'}
       </button>
 

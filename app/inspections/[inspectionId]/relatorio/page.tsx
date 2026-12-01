@@ -50,10 +50,10 @@ export default function InspectionReportPage() {
   return (
     <div className="max-w-3xl mx-auto">
       <div className="flex items-center justify-between gap-3 flex-wrap mb-6 print:hidden">
-        <button onClick={() => router.push(`/inspections/${inspection.id}`)} className="text-sm font-semibold text-slate-500">
+        <button onClick={() => router.push(`/inspections/${inspection.id}`)} className="back-link">
           ← Voltar à inspeção
         </button>
-        <button onClick={() => window.print()} className="bg-brandgreen-600 text-white font-bold text-sm rounded-xl px-4 py-2.5">
+        <button onClick={() => window.print()} className="btn-primary">
           Exportar PDF
         </button>
       </div>

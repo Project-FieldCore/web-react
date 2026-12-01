@@ -93,7 +93,7 @@ export default function ClientDetailPage() {
 
   return (
     <div>
-      <button onClick={() => router.push('/clients')} className="text-sm font-semibold text-slate-500 hover:text-navy-700 mb-4">
+      <button onClick={() => router.push('/clients')} className="back-link mb-4">
         ← Voltar aos clientes
       </button>
 
@@ -217,7 +217,7 @@ function LocationsSection({ client }: { client: Client }) {
         <h2 className="font-bold text-navy-900">
           Locais{list.meta ? ` (${list.meta.totalElements})` : ''}
         </h2>
-        <button onClick={() => setShowNewLocation(true)} className="text-sm font-bold text-brandgreen-600">
+        <button onClick={() => setShowNewLocation(true)} className="btn-primary">
           + Novo local
         </button>
       </div>

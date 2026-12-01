@@ -193,7 +193,7 @@ export default function ModelBuilderPage() {
   return (
     <div className="max-w-6xl">
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-        <button onClick={() => router.push('/models')} className="text-sm font-semibold text-slate-500 hover:text-navy-700">
+        <button onClick={() => router.push('/models')} className="back-link">
           ← Voltar aos modelos
         </button>
         <ModelStatusBadge status={model.status} />

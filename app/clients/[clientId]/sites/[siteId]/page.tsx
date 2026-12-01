@@ -106,7 +106,7 @@ export default function SiteDetailPage() {
 
   return (
     <div>
-      <button onClick={() => router.push(`/clients/${client.id}`)} className="text-sm font-semibold text-slate-500 hover:text-navy-700 mb-4">
+      <button onClick={() => router.push(`/clients/${client.id}`)} className="back-link mb-4">
         ← Voltar a {client.nome}
       </button>
 
