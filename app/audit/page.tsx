@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/PageHeader';
 import { ErrorState, EmptyState, LoadingState } from '@/components/States';
 import { Pagination, SearchBox, SortableTh } from '@/components/ListControls';
 import { usePagedList } from '@/hooks/usePagedList';
@@ -28,7 +29,7 @@ function withoutIds(text: string) {
 export default function AuditPage() {
   const list = usePagedList(listAuditLogs, { sort: { field: 'createdAt', dir: 'desc' }, filters: { entityType: '', action: '', from: '', to: '' } });
   return <div>
-    <div className="mb-6 flex items-start justify-between gap-4 flex-wrap"><div><h1 className="text-2xl font-extrabold text-navy-900">Auditoria</h1><p className="text-sm text-slate-500">Eventos registrados pelo servidor, com origem, entidade e data preservadas.</p></div>{list.meta && <span className="text-sm font-semibold text-slate-500">{list.meta.totalElements} evento{list.meta.totalElements === 1 ? '' : 's'}</span>}</div>
+    <PageHeader section="Cadastros" title="Auditoria" description="Eventos registrados pelo servidor, com origem, entidade e data preservadas." actions={list.meta && <span className="rounded-full bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-600">{list.meta.totalElements} evento{list.meta.totalElements === 1 ? '' : 's'}</span>} />
     <div className="bg-white border border-slate-200 rounded-2xl p-4 mb-4"><div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
       <SearchBox value={list.input} onChange={list.setInput} placeholder="Buscar ator, ação ou detalhe..." />
       <select value={list.filters.entityType} onChange={(e) => list.setFilter('entityType', e.target.value)} aria-label="Entidade" className="ui-select text-sm"><option value="">Todas as entidades</option><option value="INSPECTION">Inspeção</option></select>

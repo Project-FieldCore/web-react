@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/PageHeader';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -50,20 +51,18 @@ export default function ModelsPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold text-navy-900">Modelos de inspeção</h1>
-          <p className="text-sm text-slate-500">Crie, organize e publique versões de checklist (UC-04, UC-05)</p>
-        </div>
-        <button
-          onClick={() => setShowNew(true)}
-          className="bg-brandgreen-600 text-white font-bold text-sm rounded-xl px-4 py-2.5 whitespace-nowrap"
-        >
-          + Novo modelo
-        </button>
-      </div>
+      <PageHeader
+        section="Operação"
+        title="Modelos de inspeção"
+        description="Crie, organize e publique versões de checklist (UC-04, UC-05)"
+        actions={
+          <button onClick={() => setShowNew(true)} className="btn-primary">
+            + Novo modelo
+          </button>
+        }
+      />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
         <StatCard label="Total de modelos" value={models.length} />
         <StatCard label="Publicados" value={publishedCount} tone="text-emerald-600" />
         <StatCard label="Em rascunho" value={draftCount} tone="text-slate-500" />
@@ -87,7 +86,8 @@ export default function ModelsPage() {
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-600"
+          aria-label="Categoria"
+          className="ui-select text-xs"
         >
           <option value="TODAS">Todas as categorias</option>
           {categories.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -130,7 +130,7 @@ export default function ModelsPage() {
                 className="bg-white border border-slate-200 rounded-2xl p-5 hover:border-navy-700 hover:shadow-sm transition-all flex flex-col"
               >
                 <div className="flex items-start justify-between gap-2 mb-2">
-                  <h2 className="font-bold text-navy-900 leading-snug">{m.title}</h2>
+                  <h2 className="min-w-0 truncate font-bold text-navy-900 leading-snug" title={m.title}>{m.title}</h2>
                   <ModelStatusBadge status={m.status} />
                 </div>
                 <p className="text-sm text-slate-500 mb-4 line-clamp-2">{m.description || 'Sem descrição.'}</p>

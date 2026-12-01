@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/PageHeader';
 import { useCallback, useEffect, useState } from 'react';
 import { useAppStore } from '@/store/app-store';
 import { EmptyState, ErrorState, LoadingState } from '@/components/States';
@@ -159,23 +160,24 @@ export default function UsersPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold text-navy-900">Usuários</h1>
-          <p className="text-sm text-slate-500">Contas de acesso ao painel e ao aplicativo de campo</p>
-        </div>
-        <div className="flex items-start gap-3 flex-wrap">
+      <PageHeader
+        section="Cadastros"
+        title="Usuários"
+        description="Contas de acesso ao painel e ao aplicativo de campo"
+        actions={
+          <>
           <ExportCsvButton
             fileName={CSV_FILE_NAMES.users}
             onExport={exportCsv}
             disabled={list.status !== 'ready' || list.meta?.totalElements === 0}
             disabledReason="Não há usuários para exportar."
           />
-          <button onClick={() => setModalUser('new')} className="bg-brandgreen-600 text-white font-bold text-sm rounded-xl px-4 py-2.5 whitespace-nowrap">
+          <button onClick={() => setModalUser('new')} className="btn-primary">
             + Novo usuário
           </button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {notice && (
         <div role="status" className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold rounded-lg px-3 py-2 mb-4">
@@ -183,7 +185,7 @@ export default function UsersPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
         <StatCard label="Total de usuários" value={summary(users.length)} />
         <StatCard label="Ativos" value={summary(users.filter((u) => u.status === 'ATIVO').length)} tone="text-emerald-600" />
         <StatCard label="Técnicos" value={summary(users.filter((u) => u.role === 'TECHNICIAN').length)} />
@@ -270,11 +272,11 @@ export default function UsersPage() {
           <div className={`bg-white border border-slate-200 rounded-2xl overflow-hidden transition-opacity ${list.refreshing ? 'opacity-60' : ''}`} aria-busy={list.refreshing}>
             <table className="hidden xl:table w-full text-sm table-fixed">
               <colgroup>
+                <col className="w-[22%]" />
                 <col className="w-[26%]" />
-                <col className="w-[28%]" />
-                <col className="w-[18%]" />
-                <col className="w-[14%]" />
-                <col className="w-[14%]" />
+                <col className="w-[16%]" />
+                <col className="w-[12%]" />
+                <col className="w-[24%]" />
               </colgroup>
               <thead>
                 <tr className="text-left text-slate-500 text-xs uppercase border-b border-slate-100">
@@ -395,7 +397,7 @@ function ApproveRequestModal({
 
 function UserRowActions({ user, onEdit, onStatus }: { user: User; onEdit: () => void; onStatus: (status: UserStatus) => void }) {
   return (
-    <div className="flex items-center gap-3 flex-wrap">
+    <div className="flex items-center gap-3 whitespace-nowrap">
       <button onClick={onEdit} className="text-xs font-semibold text-navy-700">Editar</button>
       {user.status !== 'ATIVO' && (
         <button onClick={() => onStatus('ATIVO')} className="text-xs font-semibold text-emerald-600">Ativar</button>

@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/PageHeader';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAppStore } from '@/store/app-store';
@@ -115,23 +116,24 @@ export default function ClientsPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold text-navy-900">Clientes e locais</h1>
-          <p className="text-sm text-slate-500">Cada local pertence a um cliente; equipamentos ficam dentro do local.</p>
-        </div>
-        <div className="flex items-start gap-3 flex-wrap">
+      <PageHeader
+        section="Cadastros"
+        title="Clientes e locais"
+        description="Cada local pertence a um cliente; equipamentos ficam dentro do local."
+        actions={
+          <>
           <ExportCsvButton
             fileName={CSV_FILE_NAMES.clients}
             onExport={exportCsv}
             disabled={list.status !== 'ready' || list.meta?.totalElements === 0}
             disabledReason="Não há clientes para exportar."
           />
-          <button onClick={() => setShowNew(true)} className="bg-brandgreen-600 text-white font-bold text-sm rounded-xl px-4 py-2.5 whitespace-nowrap">
+          <button onClick={() => setShowNew(true)} className="btn-primary">
             + Novo cliente
           </button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {notice && (
         <div role="status" className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold rounded-lg px-3 py-2 mb-4">
@@ -139,7 +141,7 @@ export default function ClientsPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
         <StatCard label="Clientes cadastrados" value={summaryReady ? clients.length : '—'} />
         <StatCard label="Ativos" value={summaryReady ? clients.filter((c) => c.ativo).length : '—'} tone="text-emerald-600" />
         <StatCard label="Locais no total" value={locationsReady ? locations.length : '—'} tone="text-navy-700" />
@@ -195,7 +197,7 @@ export default function ClientsPage() {
               {list.items.map((c) => (
                 <div key={c.id} className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col">
                   <div className="flex items-start justify-between gap-2 mb-2">
-                    <Link href={`/clients/${c.id}`} className="font-bold text-navy-900 hover:underline leading-snug">
+                    <Link href={`/clients/${c.id}`} className="block min-w-0 truncate font-bold text-navy-900 hover:underline leading-snug" title={c.nome}>
                       {c.nome}
                     </Link>
                     <ActiveBadge ativo={c.ativo} />

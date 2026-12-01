@@ -139,14 +139,14 @@ export default function DashboardPage() {
                 : `Nenhuma inspeção aguardando revisão agora — ${emAndamento} em andamento em campo.`}
             </p>
           </div>
-          <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+          <div className="flex items-center gap-2.5 flex-wrap max-w-full">
             <Link href="/inspections/review-queue" className="bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-sm rounded-xl px-4 py-2.5 whitespace-nowrap transition-colors">
               Revisar pendências
             </Link>
             <Link href="/models" className="bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-sm rounded-xl px-4 py-2.5 whitespace-nowrap transition-colors">
               + Novo modelo
             </Link>
-            <Link href="/schedule" className="bg-brandgreen-600 hover:bg-brandgreen-700 text-white font-bold text-sm rounded-xl px-4 py-2.5 whitespace-nowrap transition-colors">
+            <Link href="/schedule" className="bg-gradient-to-r from-brandgreen-600 to-brandgreen-500 hover:brightness-110 shadow-lg shadow-brandgreen-600/30 text-white font-bold text-sm rounded-xl px-4 py-2.5 whitespace-nowrap transition-all hover:-translate-y-px">
               + Agendar inspeção
             </Link>
           </div>
@@ -156,7 +156,7 @@ export default function DashboardPage() {
       {/* KPIs — valor + participação real no total de inspeções (sem métricas inventadas) */}
       <div className="mb-6">
         <IndicatorsBoundary state={indicators}>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
             <KpiTile href="/inspections/review-queue" label="Aguardando revisão" value={aguardandoRevisao} total={totalInspections} tone="blue" icon={<IconInbox />} />
             <KpiTile label="Em andamento" value={emAndamento} total={totalInspections} tone="amber" icon={<IconClock />} />
             <KpiTile label="Aprovadas" value={aprovadas} total={totalInspections} tone="emerald" icon={<IconCheck />} />
@@ -169,8 +169,8 @@ export default function DashboardPage() {
         <div className="min-w-0 space-y-6">
           {/* Funil de inspeções — todas as etapas do fluxo de negócio, na ordem (Seção 7) */}
           <div className="bg-white border border-slate-200 rounded-2xl p-5">
-            <div className="flex items-center gap-2 mb-4">
-              <IconFunnel />
+            <div className="flex items-center gap-2.5 mb-5">
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-navy-700/10"><IconFunnel /></span>
               <h2 className="font-bold text-navy-900">Funil de inspeções</h2>
             </div>
             <IndicatorsBoundary state={indicators}>
@@ -193,7 +193,7 @@ export default function DashboardPage() {
                       <div className="w-full sm:flex-1 h-3 sm:h-3.5 rounded-full bg-slate-100 overflow-hidden">
                         {f.count > 0 && (
                           <div
-                            className={`h-full rounded-full ${STATUS_BAR[f.status]} transition-all duration-500`}
+                            className={`h-full rounded-full ${STATUS_BAR[f.status]} shadow-sm transition-all duration-700 ease-out`}
                             style={{ width: `${Math.max((f.count / maxFunil) * 100, 6)}%` }}
                           />
                         )}
@@ -209,21 +209,23 @@ export default function DashboardPage() {
           <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
               <h2 className="font-bold text-navy-900">Inspeções recentes</h2>
-              <Link href="/inspections" className="text-sm font-semibold text-navy-700">Ver todas →</Link>
+              <Link href="/inspections" className="group text-sm font-semibold text-navy-700 hover:text-brandgreen-600 transition-colors">
+                Ver todas <span aria-hidden className="inline-block transition-transform group-hover:translate-x-0.5">→</span>
+              </Link>
             </div>
             {/* A tabela só cabe sem truncar nome de cliente/e-mail a partir de ~960px de conteúdo —
                 com a sidebar fixa, isso só acontece a partir de xl (1280px); abaixo disso os
                 cartões abaixo dão a cada campo a linha inteira, sem cortar texto. */}
             <table className="hidden xl:table w-full text-sm table-fixed">
               <colgroup>
-                <col className="w-[26%]" />
-                <col className="w-[22%]" />
-                <col className="w-[14%]" />
-                <col className="w-[24%]" />
+                <col className="w-[30%]" />
+                <col className="w-[20%]" />
+                <col className="w-[13%]" />
+                <col className="w-[23%]" />
                 <col className="w-[14%]" />
               </colgroup>
               <thead>
-                <tr className="text-left text-slate-500 text-xs uppercase border-b border-slate-100">
+                <tr className="text-left text-slate-500 text-[11px] font-bold tracking-wider uppercase border-b border-slate-100 bg-slate-50/60">
                   <th className="px-5 py-3">Cliente</th>
                   <th className="px-5 py-3">Técnico</th>
                   <th className="px-5 py-3">Prioridade</th>
@@ -233,7 +235,7 @@ export default function DashboardPage() {
               </thead>
               <tbody>
                 {recentes.map((i) => (
-                  <tr key={i.id} className="border-b border-slate-50 last:border-0 hover:bg-slate-50">
+                  <tr key={i.id} className="border-b border-slate-50 last:border-0 hover:bg-slate-50 transition-colors">
                     <td className="px-5 py-3 font-semibold text-navy-900 truncate">
                       <Link href={`/inspections/${i.id}`}>{clientName(i.clienteId)}</Link>
                     </td>
@@ -286,7 +288,7 @@ export default function DashboardPage() {
 
         <div className="flex flex-col gap-4">
           <div className="bg-white border border-slate-200 rounded-2xl p-5">
-            <h2 className="text-xs font-bold text-navy-700 uppercase mb-3.5">Não conformidades abertas por criticidade</h2>
+            <h2 className="text-[11px] font-bold tracking-wider text-navy-700 uppercase mb-4">Não conformidades abertas por criticidade</h2>
             <IndicatorsBoundary state={indicators}>
             {totalOpenNC === 0 ? (
               <p className="text-sm text-slate-400">Nenhuma não conformidade aberta.</p>
@@ -370,25 +372,33 @@ function KpiTile({
   const pct = Math.round((value / total) * 100);
   const body = (
     <>
-      <div className="flex items-start justify-between gap-2 mb-3">
-        <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${t.bg} ${t.text}`}>{icon}</span>
-        <span className="text-3xl font-extrabold text-navy-900 leading-none">{value}</span>
+      <div aria-hidden className={`pointer-events-none absolute -top-8 -right-8 h-24 w-24 rounded-full opacity-20 blur-2xl ${t.bar}`} />
+      <div className="relative flex items-start justify-between gap-2 mb-3">
+        <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ring-1 ring-inset ring-black/5 ${t.bg} ${t.text}`}>{icon}</span>
+        <span className="text-4xl font-extrabold tracking-tight text-navy-900 leading-none tabular-nums">{value}</span>
       </div>
-      <div className="text-sm text-slate-500 font-semibold mb-2.5">{label}</div>
-      <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
-        <div className={`h-full rounded-full ${t.bar} transition-all duration-500`} style={{ width: value > 0 ? `${Math.max(pct, 4)}%` : '0%' }} />
+      <div className="relative flex items-center justify-between text-sm text-slate-500 font-semibold mb-2.5">
+        <span className="min-w-0 sm:whitespace-nowrap sm:truncate">{label}</span>
+        <span className={`text-[11px] font-bold ${t.text}`}>{pct}%</span>
+      </div>
+      <div className="relative h-1.5 rounded-full bg-slate-100 overflow-hidden">
+        <div className={`h-full rounded-full ${t.bar} transition-all duration-700 ease-out`} style={{ width: value > 0 ? `${Math.max(pct, 4)}%` : '0%' }} />
       </div>
     </>
   );
   if (href) {
     return (
-      <Link href={href} className="bg-white border border-slate-200 rounded-2xl p-5 block hover:bg-slate-50 transition-colors">
+      <Link href={href} className={`${KPI_CARD} block hover:-translate-y-0.5 hover:shadow-lg hover:border-slate-300`}>
         {body}
       </Link>
     );
   }
-  return <div className="bg-white border border-slate-200 rounded-2xl p-5">{body}</div>;
+  return <div className={KPI_CARD}>{body}</div>;
 }
+
+/** Cartão de KPI: sobe levemente no hover (quando é link) e tem um brilho sutil no canto. */
+const KPI_CARD =
+  'group relative overflow-hidden bg-white border border-slate-200 rounded-2xl p-5 transition-all duration-200';
 
 const IconInbox = () => (
   <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>

@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/PageHeader';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useAppStore } from '@/store/app-store';
@@ -155,20 +156,19 @@ export default function EquipmentCatalogPage() {
 
   return (
     <div>
-      <div className="flex items-start justify-between mb-6 flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold text-navy-900">Equipamentos</h1>
-          <p className="text-sm text-slate-500">
-            Catálogo consolidado — para cadastrar um novo, acesse o local correspondente.
-          </p>
-        </div>
+      <PageHeader
+        section="Cadastros"
+        title="Equipamentos"
+        description="Catálogo consolidado — para cadastrar um novo, acesse o local correspondente."
+        actions={
         <ExportCsvButton
           fileName={CSV_FILE_NAMES.equipment}
           onExport={exportCsv}
           disabled={list.status !== 'ready' || list.meta?.totalElements === 0 || !exportScope.ok}
           disabledReason={exportScope.ok ? 'Não há equipamentos para exportar.' : exportScope.reason}
         />
-      </div>
+        }
+      />
 
       {notice && (
         <div role="status" className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold rounded-lg px-3 py-2 mb-4">
@@ -176,7 +176,7 @@ export default function EquipmentCatalogPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
         <StatCard label="Total de equipamentos" value={summary(equipment.length)} />
         <StatCard label="Ativos" value={summary(equipment.filter((e) => e.ativo).length)} tone="text-emerald-600" />
         <StatCard
