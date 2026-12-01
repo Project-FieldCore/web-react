@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/PageHeader';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAppStore } from '@/store/app-store';
@@ -151,9 +152,8 @@ export default function SchedulePage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto">
-      <h1 className="text-2xl font-extrabold text-navy-900 mb-1">Agendar inspeção</h1>
-      <p className="text-sm text-slate-500 mb-6">Selecione o modelo publicado, o local e o técnico responsável (UC-06)</p>
+    <div className="w-full min-w-0">
+      <PageHeader section="Operação" title="Agendar inspeção" description="Selecione o modelo publicado, o local e o técnico responsável (UC-06)" />
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6 items-start">
         <div className="bg-white border border-slate-200 rounded-2xl divide-y divide-slate-100 min-w-0">
@@ -379,7 +379,7 @@ function Section({ step, title, children }: { step: number; title: string; child
 function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
     <div>
-      <label className="text-xs font-bold text-navy-700 uppercase block mb-1">
+      <label className="text-xs font-bold text-navy-700 uppercase block mb-1 sm:truncate">
         {label}
         {required && <span className="text-red-500 ml-0.5">*</span>}
       </label>

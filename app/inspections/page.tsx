@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/PageHeader';
 import { useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import { useAppStore } from '@/store/app-store';
@@ -124,11 +125,11 @@ export default function InspectionsListPage() {
 
   return (
     <div className="w-full min-w-0">
-      <div className="flex items-start justify-between mb-6 flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold text-navy-900 mb-1">Inspeções</h1>
-          <p className="text-sm text-slate-500">Acompanhe o andamento e abra a revisão das inspeções enviadas (UC-15, UC-16)</p>
-        </div>
+      <PageHeader
+        section="Operação"
+        title="Inspeções"
+        description="Acompanhe o andamento e abra a revisão das inspeções enviadas (UC-15, UC-16)"
+        actions={
         <ExportCsvButton
           fileName={CSV_FILE_NAMES.inspections}
           onExport={exportCsv}
@@ -140,7 +141,8 @@ export default function InspectionsListPage() {
               : undefined
           }
         />
-      </div>
+        }
+      />
 
       {list.filters.status === 'ENVIADA' && (
         <p className="text-sm text-slate-600 mb-4">
@@ -150,8 +152,8 @@ export default function InspectionsListPage() {
         </p>
       )}
 
-      <div className="flex flex-col gap-3 mb-4">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
+      <div className="flex flex-col gap-3 mb-4 bg-white border border-slate-200 rounded-2xl p-3 sm:p-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 [&_select]:w-full">
           <FilterSelect
             label="Estado"
             value={list.filters.status}
@@ -172,29 +174,29 @@ export default function InspectionsListPage() {
           />
           <SortSelect value={list.sort} options={SORT_OPTIONS} onChange={list.setSort} />
         </div>
-        <div className="flex flex-col sm:flex-row gap-3">
-          <label className="text-xs text-slate-500 flex items-center gap-2">
-            De
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 pt-3 border-t border-slate-100 items-end">
+          <label className="flex flex-col gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            Prazo de
             <input
               type="datetime-local"
               aria-label="Data inicial"
               value={list.filters.scheduledFrom}
               onChange={(e) => list.setFilter('scheduledFrom', e.target.value)}
-              className="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-600 bg-white"
+              className="w-full normal-case font-normal"
             />
           </label>
-          <label className="text-xs text-slate-500 flex items-center gap-2">
-            Até
+          <label className="flex flex-col gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            Prazo até
             <input
               type="datetime-local"
               aria-label="Data final"
               value={list.filters.scheduledTo}
               onChange={(e) => list.setFilter('scheduledTo', e.target.value)}
-              className="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-600 bg-white"
+              className="w-full normal-case font-normal"
             />
           </label>
           {list.hasActiveFilters && (
-            <button type="button" onClick={list.clear} className="text-xs font-bold text-navy-700 underline">
+            <button type="button" onClick={list.clear} className="xl:col-start-4 justify-self-start xl:justify-self-end text-xs font-bold text-navy-700 underline pb-3">
               Limpar filtros
             </button>
           )}

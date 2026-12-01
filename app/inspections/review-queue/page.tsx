@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/PageHeader';
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { useAppStore } from '@/store/app-store';
@@ -69,13 +70,18 @@ function reviewQueueErrorCopy(error: unknown): { title: string; message: string;
  * PBI-0056.2 — Fila de revisão (UC / AC-REVIEW).
  * Lista só via GET /inspections/review-queue; linha abre o detalhe (sem aprovar/reprovar aqui).
  */
-/** Data em cima e hora embaixo: cabe na coluna estreita sem invadir a vizinha. */
-function DateTimeCell({ value }: { value: string | null | undefined }) {
-  const [date, time] = formatDateTime(value).split(' ');
+/** Enviada e prazo empilhados, cada um em uma linha só (data e hora juntas, sem quebrar). */
+function PeriodCell({ sent, due }: { sent: string | null | undefined; due: string | null | undefined }) {
   return (
-    <div className="text-xs leading-snug tabular-nums">
-      <div className="text-slate-700">{date}</div>
-      {time ? <div className="text-slate-400">{time}</div> : null}
+    <div className="space-y-1 whitespace-nowrap text-xs tabular-nums">
+      <div className="flex items-center gap-2">
+        <span className="w-12 shrink-0 text-slate-400">Enviada</span>
+        <span className="text-slate-700">{formatDateTime(sent)}</span>
+      </div>
+      <div className="flex items-center gap-2">
+        <span className="w-12 shrink-0 text-slate-400">Prazo</span>
+        <span className="text-slate-700">{formatDateTime(due)}</span>
+      </div>
     </div>
   );
 }
@@ -140,11 +146,10 @@ export default function ReviewQueuePage() {
 
   return (
     <div className="w-full min-w-0">
-      <h1 className="text-2xl font-extrabold text-navy-900 mb-1">Fila de revisão</h1>
-      <p className="text-sm text-slate-500 mb-6">Inspeções enviadas aguardando decisão do supervisor.</p>
+      <PageHeader section="Operação" title="Fila de revisão" description="Inspeções enviadas aguardando decisão do supervisor." />
 
-      <div className="flex flex-col gap-3 mb-4">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
+      <div className="flex flex-col gap-3 mb-4 bg-white border border-slate-200 rounded-2xl p-3 sm:p-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 [&_select]:w-full">
           <FilterSelect
             label="Técnico"
             value={list.filters.technicianId}
@@ -159,29 +164,29 @@ export default function ReviewQueuePage() {
           />
           <SortSelect value={list.sort} options={SORT_OPTIONS} onChange={list.setSort} />
         </div>
-        <div className="flex flex-col sm:flex-row gap-3 sm:items-center flex-wrap">
-          <label className="text-xs text-slate-500 flex items-center gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 pt-3 border-t border-slate-100 items-end">
+          <label className="flex flex-col gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
             Enviada de
             <input
               type="datetime-local"
               aria-label="Enviada de"
               value={list.filters.submittedFrom}
               onChange={(e) => list.setFilter('submittedFrom', e.target.value)}
-              className="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-600 bg-white"
+              className="w-full normal-case font-normal"
             />
           </label>
-          <label className="text-xs text-slate-500 flex items-center gap-2">
+          <label className="flex flex-col gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
             Enviada até
             <input
               type="datetime-local"
               aria-label="Enviada até"
               value={list.filters.submittedTo}
               onChange={(e) => list.setFilter('submittedTo', e.target.value)}
-              className="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-600 bg-white"
+              className="w-full normal-case font-normal"
             />
           </label>
           {list.hasActiveFilters && (
-            <button type="button" onClick={list.clear} className="text-xs font-bold text-navy-700 underline">
+            <button type="button" onClick={list.clear} className="xl:col-start-4 justify-self-start xl:justify-self-end text-xs font-bold text-navy-700 underline pb-3">
               Limpar filtros
             </button>
           )}
@@ -203,24 +208,20 @@ export default function ReviewQueuePage() {
           <table className="hidden xl:table w-full text-sm table-fixed">
             <colgroup>
               <col className="w-[22%]" />
-              <col className="w-[15%]" />
-              <col className="w-[13%]" />
-              <col className="w-[11%]" />
-              <col className="w-[9%]" />
+              <col className="w-[19%]" />
               <col className="w-[12%]" />
-              <col className="w-[9%]" />
-              <col className="w-[9%]" />
+              <col className="w-[10%]" />
+              <col className="w-[18%]" />
+              <col className="w-[19%]" />
             </colgroup>
             <thead>
               <tr className="text-left text-slate-500 text-xs uppercase border-b border-slate-200 bg-slate-50/60">
                 <th className="px-3 py-3.5 font-semibold tracking-wide">Título</th>
-                <th className="px-3 py-3.5 font-semibold tracking-wide">Cliente</th>
-                <th className="px-3 py-3.5 font-semibold tracking-wide">Local</th>
+                <th className="px-3 py-3.5 font-semibold tracking-wide">Cliente / Local</th>
                 <th className="px-3 py-3.5 font-semibold tracking-wide">Técnico</th>
                 <th className="px-3 py-3.5 font-semibold tracking-wide">Prioridade</th>
                 <th className="px-3 py-3.5 font-semibold tracking-wide">Status</th>
-                <th className="px-3 py-3.5 font-semibold tracking-wide">Enviada em</th>
-                <th className="px-3 py-3.5 font-semibold tracking-wide">Prazo</th>
+                <th className="px-3 py-3.5 font-semibold tracking-wide">Enviada / Prazo</th>
               </tr>
             </thead>
             <tbody>
@@ -237,11 +238,9 @@ export default function ReviewQueuePage() {
                       {item.title}
                     </Link>
                   </td>
-                  <td className="px-3 py-3.5 text-slate-700">
-                    <span className="block leading-snug line-clamp-2 break-words" title={item.clientName}>{item.clientName}</span>
-                  </td>
-                  <td className="px-3 py-3.5 text-slate-500">
-                    <span className="block leading-snug line-clamp-2 break-words" title={item.siteName}>{item.siteName}</span>
+                  <td className="px-3 py-3.5">
+                    <span className="block truncate font-medium text-slate-700" title={item.clientName}>{item.clientName}</span>
+                    <span className="block truncate text-xs text-slate-400" title={item.siteName}>{item.siteName}</span>
                   </td>
                   <td className="px-3 py-3.5 text-slate-600">
                     <span className="block leading-snug line-clamp-2 break-words" title={item.technicianName}>{item.technicianName}</span>
@@ -250,22 +249,16 @@ export default function ReviewQueuePage() {
                     <PriorityTag priority={item.prioridade} />
                   </td>
                   <td className="px-3 py-3.5">
-                    {/* O selo é nowrap por padrão; aqui pode quebrar em 2 linhas para não invadir a coluna ao lado. */}
-                    <div className="[&>span]:inline-block [&>span]:whitespace-normal [&>span]:leading-tight">
-                      <InspectionStatusBadge status="ENVIADA" />
-                    </div>
+                    <InspectionStatusBadge status="ENVIADA" />
                   </td>
                   <td className="px-3 py-3.5">
-                    <DateTimeCell value={item.submittedAt} />
-                  </td>
-                  <td className="px-3 py-3.5">
-                    <DateTimeCell value={item.scheduledFor} />
+                    <PeriodCell sent={item.submittedAt} due={item.scheduledFor} />
                   </td>
                 </tr>
               ))}
               {list.items.length === 0 && (
                 <tr>
-                  <td colSpan={8}>
+                  <td colSpan={6}>
                     <EmptyState
                       title="Nenhuma inspeção aguardando revisão"
                       description={
