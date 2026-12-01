@@ -55,7 +55,7 @@ export function ExportCsvButton({ label = 'Exportar CSV', fileName, onExport, di
         disabled={disabled || loading}
         aria-busy={loading}
         title={disabled ? disabledReason : undefined}
-        className="bg-white border border-slate-300 hover:border-navy-700 disabled:opacity-50 disabled:cursor-not-allowed text-navy-700 font-bold text-sm rounded-xl px-4 py-2.5 whitespace-nowrap transition-colors"
+        className="btn-secondary"
       >
         {loading ? 'Exportando...' : label}
       </button>

@@ -19,7 +19,7 @@ export function SearchBox({
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       aria-label={placeholder}
-      className="border border-slate-300 rounded-lg px-3 py-1.5 text-xs text-slate-600 placeholder:text-slate-400 w-full sm:w-64"
+      className="border border-slate-300 hover:border-slate-400 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-600 placeholder:text-slate-400 w-full sm:w-72 bg-white shadow-sm transition-all focus:outline-none focus:border-navy-700 focus:ring-4 focus:ring-navy-700/10 bg-no-repeat bg-[length:1rem] bg-[position:0.7rem_center] bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20fill=%27none%27%20viewBox=%270%200%2024%2024%27%20stroke=%27%2394a3b8%27%20stroke-width=%272%27%3E%3Cpath%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%20d=%27M21%2021l-6-6m2-5a7%207%200%2011-14%200%207%207%200%200114%200z%27/%3E%3C/svg%3E')]"
     />
   );
 }
@@ -99,7 +99,7 @@ export function SortableTh({
   const active = sort.field === field;
   return (
     <th className="px-5 py-3" aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
-      <button type="button" onClick={() => onSort(field)} className="inline-flex items-center gap-1 uppercase font-inherit">
+      <button type="button" onClick={() => onSort(field)} className="inline-flex items-center gap-1 uppercase font-inherit hover:text-navy-700 transition-colors">
         {label}
         <span aria-hidden="true" className={active ? 'text-navy-700' : 'text-slate-300'}>
           {active ? (sort.dir === 'asc' ? '↑' : '↓') : '↕'}
@@ -152,7 +152,7 @@ export function Pagination({
             type="button"
             onClick={() => onPage(meta.page - 1)}
             disabled={!hasPrevious}
-            className="px-2.5 py-1 rounded-lg border border-slate-300 font-semibold text-slate-600 disabled:opacity-40"
+            className="px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-semibold text-slate-600 shadow-sm transition-all hover:border-navy-700 hover:text-navy-700 disabled:opacity-40 disabled:hover:border-slate-300 disabled:hover:text-slate-600"
           >
             Anterior
           </button>
@@ -163,7 +163,7 @@ export function Pagination({
             type="button"
             onClick={() => onPage(meta.page + 1)}
             disabled={!hasNext}
-            className="px-2.5 py-1 rounded-lg border border-slate-300 font-semibold text-slate-600 disabled:opacity-40"
+            className="px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-semibold text-slate-600 shadow-sm transition-all hover:border-navy-700 hover:text-navy-700 disabled:opacity-40 disabled:hover:border-slate-300 disabled:hover:text-slate-600"
           >
             Próxima
           </button>

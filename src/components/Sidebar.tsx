@@ -120,9 +120,10 @@ const ROLE_LABEL: Record<UserRole, string> = {
 
 function Brand() {
   return (
-    <div className="flex items-center px-5 py-5 border-b border-white/10 shrink-0">
+    <div className="relative flex items-center px-5 py-5 border-b border-white/10 shrink-0 overflow-hidden">
+      <div aria-hidden className="pointer-events-none absolute -top-10 -left-8 h-28 w-28 rounded-full bg-brandgreen-500/25 blur-2xl" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/logo-compact.png" alt="FieldCore" className="h-9 w-auto" />
+      <img src="/brand/logo-compact.png" alt="FieldCore" className="relative h-9 w-auto" />
     </div>
   );
 }
@@ -146,11 +147,17 @@ function NavLinks({ pathname, role, onNavigate }: { pathname: string; role: User
             <Link
               href={item.href}
               onClick={onNavigate}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                active ? 'bg-white/10 text-white' : 'text-slate-400 hover:bg-white/5 hover:text-white'
+              aria-current={active ? 'page' : undefined}
+              className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
+                active
+                  ? 'bg-gradient-to-r from-white/15 to-white/5 text-white shadow-inner shadow-white/5'
+                  : 'text-slate-400 hover:bg-white/5 hover:text-white hover:translate-x-0.5'
               }`}
             >
-              <item.Icon />
+              {active && <span aria-hidden className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-brandgreen-500" />}
+              <span className={active ? 'text-brandgreen-500' : 'text-slate-500 group-hover:text-slate-200 transition-colors'}>
+                <item.Icon />
+              </span>
               {item.label}
             </Link>
           </div>
@@ -173,16 +180,26 @@ function UserFooter() {
   }
 
   return (
-    <div className="px-5 py-4 border-t border-white/10 shrink-0">
-      <div className="text-xs text-slate-500 mb-1">Logado como</div>
-      <div className="text-sm font-semibold text-white truncate">{currentUser.nome}</div>
-      <div className="text-xs text-slate-400 mb-2.5">{ROLE_LABEL[currentUser.role]}</div>
-      <div className="mb-3">
+    <div className="px-4 py-4 border-t border-white/10 shrink-0">
+      <div className="flex items-center gap-3 mb-3 rounded-xl bg-white/5 p-2.5">
+        <div
+          aria-hidden
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brandgreen-500 to-navy-600 text-sm font-bold text-white"
+        >
+          {currentUser.nome.trim().charAt(0).toUpperCase()}
+        </div>
+        <div className="min-w-0">
+          <div className="text-xs text-slate-500">Logado como</div>
+          <div className="text-sm font-semibold text-white truncate">{currentUser.nome}</div>
+          <div className="text-xs text-slate-400 truncate">{ROLE_LABEL[currentUser.role]}</div>
+        </div>
+      </div>
+      <div className="mb-2.5">
         <ThemeToggle />
       </div>
       <button
         onClick={handleLogout}
-        className="flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+        className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-xs font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
       >
         <IconLogout />
         Sair
@@ -206,7 +223,7 @@ export function Sidebar() {
   return (
     <>
       {/* Topbar mobile/tablet — a sidebar completa vira um drawer abaixo de lg */}
-      <header className="lg:hidden fixed top-0 inset-x-0 z-30 h-14 bg-navy-900 text-white flex items-center px-4 shadow-sm">
+      <header className="lg:hidden fixed top-0 inset-x-0 z-30 h-14 bg-navy-900/90 backdrop-blur-md text-white flex items-center px-4 shadow-lg shadow-navy-900/20 border-b border-white/10">
         <button
           onClick={() => setOpen(true)}
           aria-label="Abrir menu"
@@ -221,9 +238,9 @@ export function Sidebar() {
         <div className="w-8" />
       </header>
 
-      {/* Sidebar recuada — flutua com margem em relação às bordas da tela (desktop) */}
+      {/* Sidebar fixa, colada na lateral esquerda e na altura total da tela (desktop) */}
       <aside
-        className="hidden lg:flex lg:flex-col fixed left-4 top-4 bottom-4 w-64 shrink-0 bg-navy-900 text-white rounded-2xl shadow-sm z-20"
+        className="hidden lg:flex lg:flex-col fixed left-0 top-0 bottom-0 w-64 shrink-0 bg-gradient-to-b from-navy-900 via-navy-900 to-navy-800 text-white shadow-xl shadow-navy-900/20 border-r border-white/10 z-20"
       >
         <Brand />
         <NavLinks pathname={pathname} role={currentUser.role} />
