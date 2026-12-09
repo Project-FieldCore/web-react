@@ -9,6 +9,7 @@ import { ActiveBadge, StatCard } from '@/components/Badges';
 import { FilterSelect, Pagination, SearchBox, SortSelect, type SortOption } from '@/components/ListControls';
 import { ExportCsvButton } from '@/components/ExportCsvButton';
 import { CSV_FILE_NAMES, exportEquipmentCsv } from '@/lib/csv-export-api';
+import { COPY_FAILED_MESSAGE, copyText } from '@/lib/copy-text';
 import { usePagedList } from '@/hooks/usePagedList';
 import * as equipmentApi from '@/lib/equipment-api';
 import type { Equipment } from '@/types';
@@ -51,6 +52,7 @@ export default function EquipmentCatalogPage() {
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [noticeTone, setNoticeTone] = useState<'ok' | 'error'>('ok');
 
   const locationOf = (localId: string) => locations.find((l) => l.id === localId);
   const clientOf = (localId: string) => {
@@ -134,13 +136,16 @@ export default function EquipmentCatalogPage() {
   const summary = (value: number) => (summaryReady ? value : '—');
 
   async function copyQr(eq: Equipment) {
-    try {
-      await navigator.clipboard.writeText(eq.qrCode);
-      setCopiedId(eq.id);
-      setNotice('Código QR copiado.');
-    } catch {
-      setNotice('Não foi possível copiar o código QR.');
+    const ok = await copyText(eq.qrCode);
+    if (!ok) {
+      setCopiedId(null);
+      setNoticeTone('error');
+      setNotice(COPY_FAILED_MESSAGE);
+      return;
     }
+    setNoticeTone('ok');
+    setCopiedId(eq.id);
+    setNotice('Código QR copiado.');
   }
 
   const emptyProps = list.hasActiveFilters
@@ -171,7 +176,14 @@ export default function EquipmentCatalogPage() {
       />
 
       {notice && (
-        <div role="status" className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold rounded-lg px-3 py-2 mb-4">
+        <div
+          role="status"
+          className={`text-xs font-semibold rounded-lg px-3 py-2 mb-4 border ${
+            noticeTone === 'error'
+              ? 'bg-red-50 border-red-200 text-red-700'
+              : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+          }`}
+        >
           {notice}
         </div>
       )}
@@ -270,7 +282,13 @@ export default function EquipmentCatalogPage() {
                       <td className="px-5 py-3 text-slate-600 truncate">{eq.tipo ?? '—'}</td>
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="font-mono text-xs text-slate-500 truncate">{eq.qrCode}</span>
+                          <input
+                            readOnly
+                            value={eq.qrCode}
+                            onFocus={(e) => e.currentTarget.select()}
+                            className="min-w-0 flex-1 border border-slate-200 rounded-lg px-2 py-1 text-xs font-mono bg-slate-50 text-slate-600 select-all"
+                            aria-label={`Código QR de ${eq.nome}`}
+                          />
                           <button
                             type="button"
                             onClick={() => void copyQr(eq)}
@@ -319,8 +337,14 @@ export default function EquipmentCatalogPage() {
                       <span className="font-semibold text-navy-900 truncate min-w-0">{eq.nome}</span>
                       <ActiveBadge ativo={eq.ativo} />
                     </div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs font-mono text-slate-500 truncate">{eq.qrCode}</span>
+                    <div className="flex items-center gap-2 mb-1 min-w-0">
+                      <input
+                        readOnly
+                        value={eq.qrCode}
+                        onFocus={(e) => e.currentTarget.select()}
+                        className="min-w-0 flex-1 border border-slate-200 rounded-lg px-2 py-1 text-xs font-mono bg-slate-50 text-slate-600 select-all"
+                        aria-label={`Código QR de ${eq.nome}`}
+                      />
                       <button type="button" onClick={() => void copyQr(eq)} className="text-[11px] font-bold text-navy-700 shrink-0">
                         {copiedId === eq.id ? 'Copiado' : 'Copiar'}
                       </button>

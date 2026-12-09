@@ -7,6 +7,7 @@ import { ActiveBadge } from '@/components/Badges';
 import { Field, Modal } from '@/components/Modal';
 import { ErrorState, LoadingState } from '@/components/States';
 import { QrCodeImage } from '@/components/QrCodeImage';
+import { COPY_FAILED_MESSAGE, copyText } from '@/lib/copy-text';
 
 /**
  * Detalhe do local + gestão dos seus equipamentos.
@@ -234,26 +235,35 @@ export default function SiteDetailPage() {
 
 function QrField({ qrCode }: { qrCode: string }) {
   const [copied, setCopied] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(qrCode);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
+    setError(null);
+    const ok = await copyText(qrCode);
+    if (!ok) {
+      setError(COPY_FAILED_MESSAGE);
       return;
     }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   }
 
   return (
     <div>
       <QrCodeImage value={qrCode} label="equipamento" />
       <div className="flex items-center gap-2">
-        <code className="w-full border border-slate-200 rounded-lg px-2 py-1 text-xs font-mono bg-slate-50 truncate">{qrCode}</code>
+        <input
+          readOnly
+          value={qrCode}
+          onFocus={(e) => e.currentTarget.select()}
+          className="w-full min-w-0 border border-slate-200 rounded-lg px-2 py-1 text-xs font-mono bg-slate-50 select-all"
+          aria-label="Código QR"
+        />
         <button type="button" onClick={() => void handleCopy()} className="shrink-0 text-[11px] font-bold text-navy-700">
           {copied ? 'Copiado' : 'Copiar'}
         </button>
       </div>
+      {error ? <p className="text-[11px] text-red-600 font-semibold mt-1">{error}</p> : null}
     </div>
   );
 }
