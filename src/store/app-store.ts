@@ -1523,15 +1523,54 @@ export const useAppStore = create<AppState>()(
       return { ok: true };
     },
 
-    // Devolve a inspeção para o técnico corrigir, com feedback obrigatório do gestor.
+    // Devolve para correção: mesmo endpoint reject da API; UI permanece DEVOLVIDA.
     returnForCorrection: async (inspectionId, comentario) => {
-      if (!comentario.trim()) return { ok: false, error: 'Descreva o que precisa ser corrigido antes de devolver ao técnico.' };
+      const trimmed = comentario.trim();
+      if (!trimmed) {
+        return { ok: false, error: 'Descreva o que precisa ser corrigido antes de devolver ao técnico.' };
+      }
+      if (trimmed.length > inspectionsApi.REJECT_MOTIVO_MAX) {
+        return { ok: false, error: 'O comentário deve ter no máximo 2000 caracteres.' };
+      }
       try {
-        replaceInspection(await inspectionsApi.returnForCorrection(inspectionId, comentario.trim()));
+        const update = await inspectionsApi.returnForCorrection(inspectionId, trimmed);
+        const supervisorNome = get().currentUser?.nome ?? 'Supervisor';
+        const decidedAt = new Date().toISOString();
+        set((s) => ({
+          inspections: s.inspections.map((i) =>
+            i.id === inspectionId
+              ? {
+                  ...i,
+                  status: 'DEVOLVIDA',
+                  version: update.version,
+                  correcoes: [
+                    ...(i.correcoes ?? []),
+                    { supervisorNome, comentario: trimmed, createdAt: decidedAt },
+                  ],
+                }
+              : i
+          ),
+        }));
       } catch (error) {
+        if (error instanceof ApiError) {
+          if (error.status === 403) {
+            return { ok: false, error: 'Seu perfil não pode devolver esta inspeção.', code: error.code };
+          }
+          if (error.status === 404) return { ok: false, error: 'Inspeção não encontrada.', code: error.code };
+          if (error.status === 401) return { ok: false, error: 'Sessão expirada. Entre novamente.', code: error.code };
+          if (error.status === 400) {
+            return { ok: false, error: 'Informe um comentário válido para devolver.', code: error.code };
+          }
+          if (error.code === 'INSPECTION_NOT_REVIEWABLE' || error.status === 409) {
+            return { ok: false, error: 'Esta inspeção não está em revisão.', code: error.code };
+          }
+        }
+        if (error instanceof NetworkError) {
+          return { ok: false, error: 'Não foi possível devolver a inspeção. Tente novamente.' };
+        }
         return toErrorResult(error, 'Não foi possível devolver a inspeção. Tente novamente.');
       }
-      pushAudit('DEVOLVEU', 'Inspeção', inspectionId, comentario);
+      pushAudit('DEVOLVEU', 'Inspeção', inspectionId, trimmed);
       return { ok: true };
     },
 

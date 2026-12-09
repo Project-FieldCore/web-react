@@ -380,19 +380,27 @@ describe('useAppStore agendamento, execução, revisão e NC — #135', () => {
       });
     });
 
-    it('returnForCorrection exige comentário e registra a devolução da API', async () => {
+    it('returnForCorrection exige comentário e aplica DEVOLVIDA via reject da API', async () => {
       const blocked = await useAppStore.getState().returnForCorrection(SENT_ID, '');
       expect(blocked.ok).toBe(false);
       expect(inspectionsApi.returnForCorrection).not.toHaveBeenCalled();
 
-      const correcoes = [{ supervisorNome: 'Marina Costa', comentario: 'Refazer item e1', createdAt: '2026-10-01T10:00:00.000Z' }];
-      mocked(inspectionsApi.returnForCorrection).mockResolvedValue({ ...find(SENT_ID), status: 'DEVOLVIDA', correcoes });
+      useAppStore.setState({ currentUser: MOCK_USERS.find((u) => u.role === 'SUPERVISOR') ?? MOCK_USERS[0] });
+      mocked(inspectionsApi.returnForCorrection).mockResolvedValue({
+        id: SENT_ID,
+        status: 'DEVOLVIDA',
+        version: 8,
+      });
 
       const result = await useAppStore.getState().returnForCorrection(SENT_ID, 'Refazer item e1');
 
       expect(result).toEqual({ ok: true });
+      expect(inspectionsApi.returnForCorrection).toHaveBeenCalledWith(SENT_ID, 'Refazer item e1');
       expect(find(SENT_ID).status).toBe('DEVOLVIDA');
-      expect(find(SENT_ID).correcoes).toEqual(correcoes);
+      expect(find(SENT_ID).version).toBe(8);
+      expect(find(SENT_ID).correcoes?.at(-1)).toEqual(
+        expect.objectContaining({ comentario: 'Refazer item e1', supervisorNome: expect.any(String) }),
+      );
     });
   });
 
