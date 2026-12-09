@@ -8,6 +8,7 @@ import {
   listInspections,
   listReviewQueue,
   rejectInspection,
+  returnForCorrection,
   scheduleInspection,
   startReview,
   toAssignmentUpdate,
@@ -545,5 +546,27 @@ describe('rejectInspection', () => {
       status: 409,
       code: 'INSPECTION_NOT_REVIEWABLE',
     });
+  });
+});
+
+describe('returnForCorrection', () => {
+  beforeEach(() => setAuthToken('token-test'));
+  afterEach(() => {
+    setAuthToken(null);
+    vi.unstubAllGlobals();
+  });
+
+  it('reusa POST /review/reject com motivo e mapeia para DEVOLVIDA na UI', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse(200, { ...API_INSPECTION, status: 'REJECTED', version: 9 })
+    );
+    global.fetch = fetchMock;
+
+    const update = await returnForCorrection('ins-1', '  Refazer item  ');
+
+    expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/inspections\/ins-1\/review\/reject$/);
+    expect(fetchMock.mock.calls[0][1].method).toBe('POST');
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ motivo: 'Refazer item' });
+    expect(update).toEqual({ id: 'ins-1', status: 'DEVOLVIDA', version: 9 });
   });
 });

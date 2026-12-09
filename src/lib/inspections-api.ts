@@ -259,8 +259,18 @@ export async function rejectInspection(
   };
 }
 
-export function returnForCorrection(id: string, comentario: string): Promise<Inspection> {
-  return http.post<Inspection>(`/inspections/${id}/review/return`, { comentario });
+/**
+ * Devolve para correção na UI (DEVOLVIDA).
+ * A API não tem `/review/return` nem status DEVOLVIDA — usa o mesmo
+ * `POST .../review/reject` com `{ motivo }` (REJECTED). Mapeamos para DEVOLVIDA
+ * só no cliente para distinguir a ação "devolver" da "reprovar".
+ */
+export async function returnForCorrection(
+  id: string,
+  comentario: string
+): Promise<ReviewRejectUpdate & { id: string }> {
+  const update = await rejectInspection(id, comentario);
+  return { ...update, status: 'DEVOLVIDA' };
 }
 
 export function setNonConformityStatus(id: string, itemId: string, status: NonConformityStatus): Promise<Inspection> {
